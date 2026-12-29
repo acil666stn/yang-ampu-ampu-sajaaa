@@ -69,15 +69,30 @@
             </div>
             <div class="row g-4">
                 @foreach($categories as $category)
+                    @php
+                        $categoryTitle = $category->slug === 'snacks-food'
+                            ? __('home.snack_category')
+                            : $category->name;
+                        $categoryDescription = $category->slug === 'snacks-food'
+                            ? __('home.snack_menu_item_detail')
+                            : __('home.menu_item_detail');
+                        $categoryImage = $category->slug === 'coffee'
+                            ? 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=900&q=80'
+                            : ($category->slug === 'non-coffee'
+                                ? 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80'
+                                : ($category->slug === 'snacks-food'
+                                    ? 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=80'
+                                    : 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=80'));
+                    @endphp
                     <div class="col-md-4 reveal">
                         <div class="card category-card h-100">
-                            <img src="{{ $category->slug === 'coffee' ? 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=900&q=80' : ($category->slug === 'non-coffee' ? 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80' : 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=80') }}" alt="{{ $category->name }}">
+                            <img src="{{ $categoryImage }}" alt="{{ $categoryTitle }}">
                             <div class="card-body d-flex align-items-center justify-content-between gap-3">
                                 <div>
-                                    <h5 class="card-title fw-bold mb-1">{{ $category->name }}</h5>
-                                    <p class="card-text text-muted small mb-0">{{ __('home.menu_item_detail') }}</p>
+                                    <h5 class="card-title fw-bold mb-1">{{ $categoryTitle }}</h5>
+                                    <p class="card-text text-muted small mb-0">{{ $categoryDescription }}</p>
                                 </div>
-                                <a href="{{ route('menu', ['category' => $category->slug]) }}" class="btn btn-sm btn-outline-primary rounded-circle" aria-label="View {{ $category->name }} menu">→</a>
+                                <a href="{{ route('menu', ['category' => $category->slug]) }}" class="btn btn-sm btn-outline-primary rounded-circle" aria-label="View {{ $categoryTitle }} menu">→</a>
                             </div>
                         </div>
                     </div>

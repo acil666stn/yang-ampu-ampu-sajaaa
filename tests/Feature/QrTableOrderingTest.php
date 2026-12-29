@@ -188,6 +188,10 @@ class QrTableOrderingTest extends TestCase
 
         $this->actingAs($cashier)->get(route('admin.tables'))->assertForbidden();
         $this->actingAs($cashier)->get(route('cashier.qr-orders'))->assertOk();
+        $this->get(route('cashier.pos'))
+            ->assertOk()
+            ->assertSee('data-cashier-qr-notifications', false)
+            ->assertSee(route('cashier.qr-orders.poll'), false);
         $this->actingAs($admin)->get(route('cashier.qr-orders'))->assertForbidden();
         $this->actingAs($customer)->get(route('admin.tables'))->assertForbidden();
 
@@ -208,7 +212,9 @@ class QrTableOrderingTest extends TestCase
             ->assertOk()
             ->assertJsonPath('orders.0.order_number', $order->order_number)
             ->assertJsonPath('orders.0.table_number', 'Meja 9')
-            ->assertJsonPath('orders.0.status', 'pending');
+            ->assertJsonPath('orders.0.status', 'pending')
+            ->assertJsonPath('orders.0.order_type', 'qr_table')
+            ->assertJsonPath('orders.0.payment_status', 'pending');
 
         $cashier->post(route('cashier.qr-orders.status', $order), ['status' => 'processing'])
             ->assertStatus(302)
@@ -219,6 +225,9 @@ class QrTableOrderingTest extends TestCase
             ->assertOk()
             ->assertJsonPath('order.status', 'paid');
         $this->assertSame('paid', $order->fresh()->payment->payment_status);
+        $cashier->get(route('cashier.qr-orders.poll'))
+            ->assertOk()
+            ->assertJsonPath('orders.0.payment_status', 'paid');
 
         $cashier->post(route('cashier.qr-orders.status', $order), ['status' => 'processing'])->assertRedirect();
         $this->assertSame('processing', $order->fresh()->status);

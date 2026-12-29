@@ -71,7 +71,7 @@ class DatabaseSeeder extends Seeder
         $categories = [
             ['name' => 'Coffee', 'slug' => 'coffee', 'description' => 'Espresso drinks and brewed coffee.'],
             ['name' => 'Non-Coffee', 'slug' => 'non-coffee', 'description' => 'Refreshing tea, chocolate, and other non-coffee drinks.'],
-            ['name' => 'Snacks & Food', 'slug' => 'snacks-food', 'description' => 'Savory snacks and food to enjoy with your drink.'],
+            ['name' => 'Snack', 'slug' => 'snacks-food', 'description' => 'A selection of snacks to enjoy with your coffee or drink.'],
         ];
 
         foreach ($categories as $category) {
@@ -79,6 +79,7 @@ class DatabaseSeeder extends Seeder
                 ['slug' => $category['slug']],
                 [
                     $categoryNameColumn => $category['name'],
+                    'description' => $category['description'],
                     'is_active' => true,
                     'updated_at' => now(),
                 ]

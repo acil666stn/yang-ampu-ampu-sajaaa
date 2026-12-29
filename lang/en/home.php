@@ -28,6 +28,8 @@ return [
     'variety_title' => 'A little something for everyone.',
     'variety_intro' => 'From your first coffee to the snack you didn’t plan on.',
     'menu_item_detail' => 'Good things, made for your day.',
+    'snack_category' => 'Snack',
+    'snack_menu_item_detail' => 'A selection of snacks to enjoy with your coffee or drink.',
     'favorites' => 'Worth a first sip',
     'neighborhood_favorites' => 'The neighborhood favorites.',
     'see_all_menu' => 'See all menu',

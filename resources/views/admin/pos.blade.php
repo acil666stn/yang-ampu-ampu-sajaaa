@@ -11,6 +11,25 @@
             <a href="{{ route('cashier.pos') }}" class="btn btn-outline-primary">{{ __('ui.back_to_dashboard') }}</a>
         </div>
 
+        <section class="alert alert-info mb-4"
+            data-cashier-qr-notifications
+            data-poll-url="{{ route('cashier.qr-orders.poll') }}"
+            data-title-new="{{ __('ui.cashier_qr_new_order') }}"
+            data-title-paid="{{ __('ui.cashier_qr_payment_confirmed') }}"
+            data-message-template="{{ __('ui.cashier_qr_notification_message', ['table' => ':table', 'order' => ':order', 'customer' => ':customer']) }}"
+            data-error-message="{{ __('ui.cashier_qr_notification_error') }}"
+            role="region"
+            aria-live="polite"
+            aria-relevant="additions text"
+            hidden>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <strong>{{ __('ui.cashier_qr_notification_title') }}</strong>
+                <a class="alert-link" href="{{ route('cashier.qr-orders') }}">{{ __('ui.cashier_qr_open_orders') }}</a>
+            </div>
+            <ul class="mb-0 mt-2" data-cashier-qr-notification-list></ul>
+            <p class="mb-0 mt-2 small" data-cashier-qr-notification-error hidden></p>
+        </section>
+
         @if($errors->any())
             <div class="alert alert-danger">
                 <div class="fw-semibold">{{ __('ui.sale_failed') }}</div>

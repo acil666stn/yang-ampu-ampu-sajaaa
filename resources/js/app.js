@@ -145,6 +145,75 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    const cashierQrNotifications = document.querySelector('[data-cashier-qr-notifications]');
+    if (cashierQrNotifications) {
+        const notificationList = cashierQrNotifications.querySelector('[data-cashier-qr-notification-list]');
+        const errorMessage = cashierQrNotifications.querySelector('[data-cashier-qr-notification-error]');
+        const knownOrders = new Map();
+        const isPaid = (order) => ['paid', 'success'].includes(order.payment_status)
+            || ['paid', 'processing', 'ready', 'completed'].includes(order.status);
+        const addNotification = (order, paid) => {
+            const item = document.createElement('li');
+            const title = document.createElement('strong');
+            const message = document.createElement('span');
+            const template = cashierQrNotifications.dataset.messageTemplate || '';
+
+            title.textContent = paid
+                ? cashierQrNotifications.dataset.titlePaid
+                : cashierQrNotifications.dataset.titleNew;
+            message.textContent = template
+                .replace(':table', order.table_number || '-')
+                .replace(':order', order.order_number || '-')
+                .replace(':customer', order.customer_name || '-');
+            item.append(title, document.createTextNode(' — '), message);
+            notificationList.prepend(item);
+            while (notificationList.children.length > 5) {
+                notificationList.lastElementChild.remove();
+            }
+            cashierQrNotifications.hidden = false;
+        };
+        const pollCashierQrOrders = async () => {
+            try {
+                const response = await fetch(cashierQrNotifications.dataset.pollUrl, {
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store',
+                });
+                if (!response.ok) {
+                    throw new Error(cashierQrNotifications.dataset.errorMessage);
+                }
+
+                const payload = await response.json();
+                if (errorMessage) {
+                    errorMessage.hidden = true;
+                }
+                payload.orders
+                    .filter((order) => order.order_type === 'qr_table')
+                    .forEach((order) => {
+                        const wasKnown = knownOrders.has(order.id);
+                        const wasPaid = knownOrders.get(order.id);
+                        const paid = isPaid(order);
+                        const active = ['pending', 'paid', 'processing', 'ready'].includes(order.status);
+
+                        if (!wasKnown && active) {
+                            addNotification(order, paid);
+                        } else if (wasKnown && !wasPaid && paid) {
+                            addNotification(order, true);
+                        }
+                        knownOrders.set(order.id, paid);
+                    });
+            } catch (_) {
+                if (errorMessage) {
+                    errorMessage.textContent = cashierQrNotifications.dataset.errorMessage;
+                    errorMessage.hidden = false;
+                    cashierQrNotifications.hidden = false;
+                }
+            }
+        };
+
+        pollCashierQrOrders();
+        window.setInterval(pollCashierQrOrders, 5000);
+    }
+
     const posForm = document.querySelector('[data-pos-form]');
 
     if (posForm) {

@@ -28,6 +28,8 @@ return [
     'variety_title' => 'Ada pilihan untuk semua.',
     'variety_intro' => 'Dari kopi pertama hingga camilan yang tak direncanakan.',
     'menu_item_detail' => 'Pilihan lezat untuk menemani harimu.',
+    'snack_category' => 'Snack',
+    'snack_menu_item_detail' => 'Pilihan camilan untuk menemani kopi dan minumanmu.',
     'favorites' => 'Layak dicoba',
     'neighborhood_favorites' => 'Favorit di sekitar kita.',
     'see_all_menu' => 'Lihat semua menu',
